@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -21,7 +22,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import tw.edu.pu.csim.tcyang.viewmodel.ui.theme.ViewModelTheme
 
 class MainActivity : ComponentActivity() {
@@ -43,17 +47,35 @@ class MoleViewModel : ViewModel() {
     fun incrementCounter() {
         counter++
     }
+
+    var stay by mutableLongStateOf(0)
+        private set
+    init {
+        startCounting()
+    }
+
+    private fun startCounting() {
+        viewModelScope.launch {
+            while (true) {
+                delay(1000L)
+                stay++
+            }
+        }
+
+
+
+    }
 }
 
 @Composable
 fun MoleScreen(moleViewModel: MoleViewModel = viewModel()) {
     val counter = moleViewModel.counter
-
+    val stay = moleViewModel.stay
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Text(counter.toString())
+        Text("分數: $counter \n時間: $stay")
 
         Image(
             painter = painterResource(id = R.drawable.mole),
